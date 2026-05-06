@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>うるまドーム沖縄 清掃カレンダー</title>
+  <style>
+    :root {
+      --bg: #f5fbff;
+      --ink: #153243;
+      --muted: #60727e;
+      --line: #c9d8df;
+      --brand: #0077a3;
+      --brand-2: #00a68a;
+      --accent: #fff3c4;
+      --card: #ffffff;
+      --sunday: #d93a4a;
+      --saturday: #2364aa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, var(--bg), #eef8f5 45%, #fffdf3);
+      color: var(--ink);
+      font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      line-height: 1.45;
+    }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 20px;
+      padding: 22px 24px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(201, 216, 223, 0.8);
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(21, 50, 67, 0.08);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--brand);
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: 0.06em;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      padding: 8px 12px;
+    }
+
+    button {
+      align-self: end;
+      cursor: pointer;
+      border: none;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(0, 119, 163, 0.22);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--brand-2);
+    }
+
+    .dot.deep {
+      background: #f59e0b;
+    }
+
+    .dot.check {
+      background: #64748b;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(150px, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--card);
+      box-shadow: 0 18px 45px rgba(21, 50, 67, 0.08);
+    }
+
+    .weekday,
+    .day {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .weekday:nth-child(7n),
+    .day:nth-child(7n) {
+      border-right: none;
+    }
+
+    .weekday {
+      padding: 10px;
+      background: #e8f6f8;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .weekday.sun {
+      color: var(--sunday);
+      background: #fff0f2;
+    }
+
+    .weekday.sat {
+      color: var(--saturday);
+      background: #eef5ff;
+    }
+
+    .day {
+      min-height: 210px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .day.blank {
+      background: repeating-linear-gradient(-45deg, #f5f8fa, #f5f8fa 8px, #ffffff 8px, #ffffff 16px);
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 900;
+    }
+
+    .date {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #edf7f9;
+    }
+
+    .day.sun .date {
+      color: var(--sunday);
+      background: #fff0f2;
+    }
+
+    .day.sat .date {
+      color: var(--saturday);
+      background: #eef5ff;
+    }
+
+    .today .date {
+      background: var(--accent);
+      outline: 3px solid #ffd95a;
+    }
+
+    .room-list {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .room-item {
+      display: grid;
+      grid-template-columns: 16px 1fr auto;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 5px;
+      border: 1px solid #e6eef2;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #fbfdfe;
+    }
+
+    .box {
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid #7c8d96;
+      border-radius: 3px;
+      background: #fff;
+    }
+
+    .room-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 800;
+    }
+
+    .staff {
+      min-width: 38px;
+      color: var(--muted);
+      border-bottom: 1px solid #9fb1ba;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .memo {
+      margin-top: 8px;
+      padding-top: 5px;
+      border-top: 1px dashed #b7c7ce;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .card {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      color: var(--brand);
+      font-size: 18px;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .line-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .write-line {
+      min-height: 24px;
+      border-bottom: 1px solid #a7b7bf;
+    }
+
+    @media (max-width: 980px) {
+      .calendar {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+
+      .weekday {
+        display: none;
+      }
+
+      header,
+      .notes {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .page {
+        max-width: none;
+        padding: 0;
+      }
+
+      header,
+      .calendar,
+      .card {
+        box-shadow: none;
+      }
+
+      button {
+        display: none;
+      }
+
+      input,
+      select {
+        border: none;
+        padding-left: 0;
+      }
+
+      .calendar {
+        grid-template-columns: repeat(7, 1fr);
+        border-radius: 0;
+        page-break-inside: avoid;
+      }
+
+      .weekday {
+        display: block;
+      }
+
+      .day {
+        min-height: 158px;
+        padding: 6px;
+      }
+
+      .room-item {
+        padding: 2px 3px;
+        font-size: 9.5px;
+      }
+
+      .memo,
+      .staff {
+        font-size: 9px;
+      }
+
+      .notes {
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .card {
+        padding: 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <h1>うるまドーム沖縄 清掃カレンダー</h1>
+        <p class="subtitle">9部屋の日次清掃チェック、担当者記入、申し送りを1枚で管理できます。</p>
+      </div>
+      <form class="controls" aria-label="カレンダー設定">
+        <label>
+          年
+          <input id="year" type="number" min="2024" max="2100" />
+        </label>
+        <label>
+          月
+          <select id="month"></select>
+        </label>
+        <button type="button" id="print">印刷 / PDF保存</button>
+      </form>
+    </header>
+
+    <section class="legend" aria-label="凡例">
+      <span><i class="dot"></i>通常清掃</span>
+      <span><i class="dot deep"></i>重点清掃・補充確認</span>
+      <span><i class="dot check"></i>チェック欄に✓、担当欄にイニシャル</span>
+    </section>
+
+    <section id="calendar" class="calendar" aria-label="月間清掃カレンダー"></section>
+
+    <section class="notes" aria-label="清掃メモ">
+      <article class="card">
+        <h2>毎日の基本チェック</h2>
+        <ul class="check-grid">
+          <li>□ ベッドメイク・寝具確認</li>
+          <li>□ 床・入口まわり清掃</li>
+          <li>□ 浴室・トイレ清掃</li>
+          <li>□ タオル・アメニティ補充</li>
+          <li>□ ゴミ回収・分別</li>
+          <li>□ 備品破損・忘れ物確認</li>
+          <li>□ 空調・照明・換気確認</li>
+          <li>□ 仕上げ確認者サイン</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>申し送り・特記事項</h2>
+        <div class="line-list" aria-hidden="true">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const rooms = [
+      "Mercury2",
+      "Venus3",
+      "Earth4",
+      "Mars5",
+      "Jupiter6",
+      "Saturn7",
+      "Uranus8",
+      "Neptune9",
+      "Pluto10",
+    ];
+
+    const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+    const calendar = document.getElementById("calendar");
+    const yearInput = document.getElementById("year");
+    const monthSelect = document.getElementById("month");
+    const today = new Date();
+
+    for (let month = 0; month < 12; month += 1) {
+      const option = document.createElement("option");
+      option.value = String(month);
+      option.textContent = `${month + 1}月`;
+      monthSelect.append(option);
+    }
+
+    yearInput.value = String(today.getFullYear());
+    monthSelect.value = String(today.getMonth());
+
+    function createWeekdayHeader() {
+      weekdays.forEach((label, index) => {
+        const cell = document.createElement("div");
+        cell.className = `weekday ${index === 0 ? "sun" : ""} ${index === 6 ? "sat" : ""}`;
+        cell.textContent = label;
+        calendar.append(cell);
+      });
+    }
+
+    function roomRows(dayNumber) {
+      const list = document.createElement("ul");
+      list.className = "room-list";
+      rooms.forEach((room, index) => {
+        const item = document.createElement("li");
+        item.className = "room-item";
+        const isDeepClean = (dayNumber + index) % 7 === 0;
+        item.innerHTML = `
+          <span class="box" aria-label="完了チェック欄"></span>
+          <span class="room-name">${room}${isDeepClean ? " ★" : ""}</span>
+          <span class="staff" aria-label="担当者記入欄">担当</span>
+        `;
+        list.append(item);
+      });
+      return list;
+    }
+
+    function renderCalendar() {
+      const year = Number(yearInput.value);
+      const month = Number(monthSelect.value);
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      calendar.innerHTML = "";
+      createWeekdayHeader();
+
+      for (let i = 0; i < firstDay; i += 1) {
+        const blank = document.createElement("div");
+        blank.className = "day blank";
+        calendar.append(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const date = new Date(year, month, day);
+        const weekday = date.getDay();
+        const isToday =
+          year === today.getFullYear() && month === today.getMonth() && day === today.getDate();
+        const cell = document.createElement("article");
+        cell.className = `day ${weekday === 0 ? "sun" : ""} ${weekday === 6 ? "sat" : ""} ${isToday ? "today" : ""}`;
+        cell.innerHTML = `
+          <div class="day-head">
+            <span class="date">${day}</span>
+            <span>${weekdays[weekday]}曜</span>
+          </div>
+        `;
+        cell.append(roomRows(day));
+        const memo = document.createElement("div");
+        memo.className = "memo";
+        memo.textContent = "メモ：";
+        cell.append(memo);
+        calendar.append(cell);
+      }
+    }
+
+    yearInput.addEventListener("change", renderCalendar);
+    monthSelect.addEventListener("change", renderCalendar);
+    document.getElementById("print").addEventListener("click", () => window.print());
+
+    renderCalendar();
+  </script>
+</body>
+</html>
